@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CofCleans — Nutrition & Fitness AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ══════════════════════════════════════════
+   THEME VARIABLES
+══════════════════════════════════════════ */
+:root {
+  --accent: #3ecf6e;
+  --accent2: #27ae56;
+  --accent-dim: rgba(62,207,110,0.12);
+  --red: #f87171;
+  --blue: #60a5fa;
+  --yellow: #fbbf24;
+  --purple: #a78bfa;
+  --radius: 16px;
+  --transition: 0.28s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"] {
+  --bg: #080d0a;
+  --bg2: #0d1410;
+  --surface: #111a14;
+  --surface2: #172019;
+  --surface3: #1e2b20;
+  --text: #edf7f0;
+  --text-muted: #6e9478;
+  --text-faint: #3d5e45;
+  --border: rgba(62,207,110,0.14);
+  --border-strong: rgba(62,207,110,0.28);
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  --nav-bg: rgba(8,13,10,0.88);
+  --qr-bg: #ffffff;
+}
+
+[data-theme="light"] {
+  --bg: #f5faf6;
+  --bg2: #edf5ef;
+  --surface: #ffffff;
+  --surface2: #f0f7f2;
+  --surface3: #e6f2e9;
+  --text: #0e1f12;
+  --text-muted: #4a7055;
+  --text-faint: #a8c8b0;
+  --border: rgba(62,207,110,0.22);
+  --border-strong: rgba(62,207,110,0.45);
+  --shadow: 0 8px 32px rgba(0,0,0,0.08);
+  --nav-bg: rgba(245,250,246,0.92);
+  --qr-bg: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ══ NAV ══ */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; height: 64px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition), border-color var(--transition);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 21px;
+  letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 2px;
+}
+.logo-cof { color: var(--accent); }
+.logo-cleans { color: var(--text); }
+.logo-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  margin: 0 1px 8px;
+  animation: logoPulse 2.5s infinite;
+}
+@keyframes logoPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+
+.nav-links { display: flex; gap: 26px; }
+.nav-links a {
+  color: var(--text-muted); text-decoration: none;
+  font-size: 14px; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+.nav-right { display: flex; align-items: center; gap: 12px; }
+
+/* Theme Toggle */
+.theme-toggle {
+  width: 52px; height: 28px; border-radius: 50px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  cursor: pointer; position: relative;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+.theme-toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent);
+  transition: transform var(--transition);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+}
+[data-theme="light"] .theme-toggle-thumb { transform: translateX(24px); }
+.theme-toggle-icons {
+  position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: space-between;
+  padding: 0 6px; font-size: 12px; pointer-events: none;
+}
+
+.nav-cta {
+  background: var(--accent); color: #061009;
+  border: none; border-radius: 50px;
+  padding: 8px 20px; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif; letter-spacing: 0.2px;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(62,207,110,0.35); }
+
+/* ══ HERO ══ */
+.hero-wrap {
+  max-width: 1200px; margin: 0 auto;
+  padding: 80px 40px 50px;
+  display: grid; grid-template-columns: 1fr 360px;
+  gap: 48px; align-items: start;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent-dim); border: 1px solid var(--border);
+  color: var(--accent); border-radius: 50px;
+  padding: 5px 14px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  margin-bottom: 22px;
+  animation: fadeUp 0.5s ease both;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); animation: logoPulse 2s infinite;
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(34px, 4.5vw, 54px);
+  font-weight: 800; line-height: 1.08;
+  letter-spacing: -1.5px;
+  animation: fadeUp 0.5s 0.08s ease both;
+}
+.hl { color: var(--accent); }
+
+.hero-sub {
+  color: var(--text-muted); font-size: 16px;
+  margin-top: 16px; line-height: 1.75;
+  animation: fadeUp 0.5s 0.16s ease both;
+  max-width: 520px;
+}
+.hero-btns {
+  display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap;
+  animation: fadeUp 0.5s 0.24s ease both;
+}
+.btn-p {
+  background: var(--accent); color: #061009;
+  border: none; border-radius: 50px;
+  padding: 12px 26px; font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-p:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(62,207,110,0.38); }
+.btn-g {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border); border-radius: 50px;
+  padding: 12px 26px; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-g:hover { border-color: var(--accent); color: var(--accent); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══ QR CARD ══ */
+.qr-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px; padding: 32px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  animation: fadeUp 0.5s 0.3s ease both;
+  position: relative; overflow: hidden;
+  transition: background var(--transition), border-color var(--transition);
+}
+.qr-card::after {
+  content: ''; position: absolute;
+  top: -80px; right: -80px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(62,207,110,0.1) 0%, transparent 70%);
+  border-radius: 50%; pointer-events: none;
+}
+.qr-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px; font-weight: 700; text-align: center;
+}
+.qr-sub { color: var(--text-muted); font-size: 12px; text-align: center; line-height: 1.5; }
+#qrcode canvas, #qrcode img { border-radius: 10px; padding: 10px; background: #fff; }
+.qr-badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.badge {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 50px; padding: 4px 11px;
+  font-size: 11px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 5px;
+  transition: background var(--transition);
+}
+.bdot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+/* ══ SECTION ══ */
+.section { max-width: 1200px; margin: 0 auto; padding: 56px 40px; }
+.sec-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.2px; color: var(--accent); margin-bottom: 8px;
+}
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(24px, 2.8vw, 36px);
+  font-weight: 800; letter-spacing: -0.8px; margin-bottom: 12px;
+}
+.sec-sub { color: var(--text-muted); font-size: 15px; max-width: 540px; }
+.divider { border: none; border-top: 1px solid var(--border); max-width: 1200px; margin: 0 auto; transition: border-color var(--transition); }
+
+/* ══ FEATURES GRID ══ */
+.feat-grid {
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 18px; margin-top: 0;
+}
+.feat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px;
+  transition: all 0.25s;
+}
+.feat-card:hover { border-color: var(--border-strong); transform: translateY(-3px); box-shadow: var(--shadow); }
+.feat-emoji { font-size: 28px; margin-bottom: 14px; }
+.feat-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.feat-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+/* ══ MACRO TRACKER ══ */
+.macro-dash {
+  display: grid; grid-template-columns: 280px 1fr;
+  gap: 24px; margin-top: 36px; align-items: start;
+}
+.ring-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  transition: background var(--transition), border-color var(--transition);
+}
+.ring-wrap { position: relative; width: 176px; height: 176px; }
+.rsvg { transform: rotate(-90deg); }
+.ring-ctr {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px; font-weight: 800; line-height: 1;
+}
+.ring-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+.macro-leg { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+.leg-row { display: flex; align-items: center; justify-content: space-between; }
+.leg-l { display: flex; align-items: center; gap: 9px; }
+.leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+.leg-name { font-size: 12px; color: var(--text-muted); }
+.leg-val { font-size: 13px; font-weight: 600; }
+
+.macro-right { display: flex; flex-direction: column; gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px;
+  transition: background var(--transition), border-color var(--transition);
+}
+.card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.srow label {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+}
+.srow label span { color: var(--text); font-weight: 600; }
+.srow { margin-bottom: 14px; }
+.srow:last-child { margin-bottom: 0; }
+input[type=range] {
+  width: 100%; -webkit-appearance: none;
+  height: 4px; border-radius: 2px;
+  background: var(--surface2); outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--accent); cursor: pointer;
+  box-shadow: 0 0 8px rgba(62,207,110,0.5);
+}
+
+.food-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.add-btn {
+  background: var(--accent-dim); color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 50px; padding: 5px 13px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.add-btn:hover { background: var(--accent); color: #061009; }
+.food-list { display: flex; flex-direction: column; gap: 7px; }
+.food-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface2); border-radius: 10px; padding: 9px 13px;
+  transition: background var(--transition);
+}
+.fi-left { display: flex; align-items: center; gap: 9px; }
+.fi-icon { font-size: 18px; }
+.fi-name { font-size: 13px; font-weight: 500; }
+.fi-portion { font-size: 11px; color: var(--text-muted); }
+.fi-cal { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+/* ══ BODY SCAN ══ */
+.scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+.scan-upload {
+  border: 2px dashed var(--border-strong); border-radius: 12px;
+  padding: 36px 20px; display: flex; flex-direction: column;
+  align-items: center; gap: 12px; cursor: pointer; text-align: center;
+  transition: all 0.2s;
+}
+.scan-upload:hover { border-color: var(--accent); background: var(--accent-dim); }
+.scan-upload-icon { font-size: 44px; }
+.scan-upload-text { font-size: 14px; font-weight: 500; }
+.scan-upload-sub { font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+.scan-btn {
+  background: var(--accent); color: #061009;
+  border: none; border-radius: 50px;
+  padding: 10px 22px; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.scan-btn:hover { box-shadow: 0 8px 20px rgba(62,207,110,0.35); }
+.scan-info {
+  margin-top: 18px; padding: 14px; background: var(--surface2);
+  border-radius: 10px; border: 1px solid var(--border);
+}
+.scan-info-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 7px; }
+.scan-info ul { font-size: 12px; color: var(--text-muted); line-height: 2; padding-left: 2px; list-style: none; }
+.scan-info ul li::before { content: '→ '; color: var(--accent); }
+
+.result-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+.result-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+.mbar-row { margin-bottom: 11px; }
+.mbar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.mbar-label span { color: var(--text-muted); }
+.mbar-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.mbar-fill { height: 100%; border-radius: 3px; transition: width 1.2s ease; }
+.chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
+.chip {
+  padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+}
+.chip-r { background: rgba(248,113,113,0.13); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+.chip-g { background: rgba(62,207,110,0.1); color: var(--accent); border: 1px solid var(--border); }
+.chip-y { background: rgba(251,191,36,0.12); color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+.ai-rec {
+  margin-top: 14px; padding: 13px;
+  background: var(--accent-dim); border: 1px solid var(--border-strong);
+  border-radius: 10px; font-size: 12px; line-height: 1.7;
+}
+.ai-rec strong { color: var(--accent); }
+
+/* ══ PROMPTS ══ */
+.prompt-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 32px; margin-top: 36px;
+  transition: background var(--transition), border-color var(--transition);
+}
+.ptabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+.ptab {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 50px; padding: 6px 16px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif;
+}
+.ptab.active { background: var(--accent); color: #061009; border-color: var(--accent); font-weight: 700; }
+.pbox-wrap { position: relative; }
+.pbox {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px; font-family: monospace;
+  font-size: 12px; line-height: 1.85; color: var(--text);
+  white-space: pre-wrap; max-height: 280px; overflow-y: auto;
+  transition: background var(--transition);
+}
+.copy-btn {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 7px;
+  padding: 4px 11px; font-size: 11px; cursor: pointer;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ══ CHAT ══ */
+.chat-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; display: flex; flex-direction: column;
+  height: 540px; overflow: hidden; margin-top: 36px;
+  transition: background var(--transition), border-color var(--transition);
+}
+.chat-hdr {
+  padding: 16px 22px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color var(--transition);
+}
+.chat-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #1a7a3a);
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+}
+.chat-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+.chat-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--accent); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: logoPulse 2s infinite; }
+.chat-msgs {
+  flex: 1; overflow-y: auto; padding: 18px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.msg { display: flex; gap: 9px; max-width: 84%; }
+.msg.u { align-self: flex-end; flex-direction: row-reverse; }
+.bub {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 16px 16px 16px 4px;
+  padding: 11px 15px; font-size: 13px; line-height: 1.65;
+  transition: background var(--transition), border-color var(--transition);
+}
+.u .bub {
+  background: var(--accent-dim);
+  border-color: rgba(62,207,110,0.28);
+  border-radius: 16px 16px 4px 16px;
+}
+.mav {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), #1a7a3a);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.u .mav { background: var(--surface2); border: 1px solid var(--border); font-size: 14px; }
+.typing-dots { display: flex; gap: 4px; padding: 3px 0; }
+.typing-dots span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); opacity: 0.6;
+  animation: typeBounce 1.1s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:0.18s}
+.typing-dots span:nth-child(3){animation-delay:0.36s}
+@keyframes typeBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-inp-row {
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 9px; align-items: center;
+  transition: border-color var(--transition);
+}
+.chat-inp {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 50px; padding: 10px 16px;
+  color: var(--text); font-size: 13px; outline: none;
+  transition: all var(--transition);
+  font-family: 'DM Sans', sans-serif;
+}
+.chat-inp::placeholder { color: var(--text-muted); }
+.chat-inp:focus { border-color: var(--accent); }
+.send-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s; flex-shrink: 0;
+}
+.send-btn:hover { transform: scale(1.1); box-shadow: 0 5px 18px rgba(62,207,110,0.4); }
+.send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* ══ PRICING ══ */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 22px; margin-top: 40px;
+}
+.plan-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px 26px;
+  display: flex; flex-direction: column; gap: 0;
+  position: relative; transition: all 0.28s;
+}
+.plan-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.plan-card.featured {
+  border-color: var(--accent);
+  background: linear-gradient(160deg, var(--surface) 60%, rgba(62,207,110,0.06));
+}
+.plan-card.featured::before {
+  content: 'MOST POPULAR';
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #061009;
+  font-size: 10px; font-weight: 800; letter-spacing: 1px;
+  padding: 4px 14px; border-radius: 50px;
+}
+.plan-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-muted); margin-bottom: 14px;
+}
+.plan-price {
+  display: flex; align-items: flex-end; gap: 4px; margin-bottom: 6px;
+}
+.plan-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -2px;
+}
+.plan-card.featured .plan-amount { color: var(--accent); }
+.plan-period { font-size: 14px; color: var(--text-muted); padding-bottom: 6px; }
+.plan-tagline { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
+.plan-features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; flex: 1; }
+.pf-item { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+.pf-check { font-size: 14px; flex-shrink: 0; }
+.pf-item.disabled { color: var(--text-faint); }
+.pf-item.disabled .pf-check { opacity: 0.3; }
+.plan-btn {
+  width: 100%; padding: 12px; border-radius: 50px;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif; border: none;
+}
+.plan-btn-outline {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border);
+}
+.plan-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.plan-btn-solid {
+  background: var(--accent); color: #061009;
+}
+.plan-btn-solid:hover { box-shadow: 0 8px 24px rgba(62,207,110,0.4); transform: translateY(-1px); }
+.plan-btn-dark {
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border);
+}
+.plan-btn-dark:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ══ FOOTER ══ */
+footer {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-muted); font-size: 12px;
+  border-top: 1px solid var(--border);
+  transition: border-color var(--transition);
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+  color: var(--accent); margin-bottom: 8px;
+}
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 920px) {
+  nav { padding: 0 18px; }
+  .nav-links { display: none; }
+  .hero-wrap { grid-template-columns: 1fr; padding: 50px 20px 36px; gap: 36px; }
+  .macro-dash { grid-template-columns: 1fr; }
+  .scan-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 400px; margin-left: auto; margin-right: auto; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .section { padding: 40px 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-logo">
+    <span class="logo-cof">Cof</span><div class="logo-dot"></div><span class="logo-cleans">Cleans</span>
+  </div>
+  <div class="nav-links">
+    <a href="#macros">Macros</a>
+    <a href="#body-scan">Body Scan</a>
+    <a href="#ai-coach">AI Coach</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+      <div class="theme-toggle-icons"><span>🌙</span><span>☀️</span></div>
+      <div class="theme-toggle-thumb" id="toggle-thumb">
+        <span id="toggle-icon">🌙</span>
+      </div>
+    </button>
+    <button class="nav-cta" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Get Started</button>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="hero-wrap">
+  <!-- Left -->
+  <div>
+    <div class="hero-tag"><div class="live-dot"></div>AI-Powered Health Platform</div>
+    <h1>Your <span class="hl">body</span>,<br>optimized by AI</h1>
+    <p class="hero-sub">Track macros, get personalized fitness coaching, and scan your body to discover exactly what to work on — all in one beautifully simple app.</p>
+    <div class="hero-btns">
+      <button class="btn-p" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Start Free Today</button>
+      <button class="btn-g">Scan QR → Open App</button>
+    </div>
+    <div class="feat-grid" style="margin-top:32px;">
+      <div class="feat-card">
+        <div class="feat-emoji">🔥</div>
+        <div class="feat-title">Smart Calorie Tracking</div>
+        <div class="feat-desc">Log meals by barcode, photo, or voice. AI auto-fills macros instantly.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-emoji">🧬</div>
+        <div class="feat-title">Body Composition Scan</div>
+        <div class="feat-desc">Upload a photo and get a full muscle-group analysis with targeted advice.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-emoji">🏋️</div>
+        <div class="feat-title">AI Exercise Coach</div>
+        <div class="feat-desc">Personalized workout plans that adapt to your progress in real time.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-emoji">📊</div>
+        <div class="feat-title">Macro Intelligence</div>
+        <div class="feat-desc">Visual macro rings guiding you toward your exact daily targets.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: QR -->
+  <div class="qr-card">
+    <div class="qr-title">📱 Open on Your Phone</div>
+    <div class="qr-sub">Scan with your camera to open CofCleans on mobile — iOS & Android</div>
+    <div id="qrcode"></div>
+    <div class="qr-badges">
+      <div class="badge"><div class="bdot"></div>iOS App</div>
+      <div class="badge"><div class="bdot"></div>Android</div>
+      <div class="badge"><div class="bdot"></div>Free Plan</div>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);text-align:center;line-height:1.6;">
+      Or visit <strong style="color:var(--accent)">app.cofcleans.com</strong> on mobile
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══ MACRO TRACKER ══ -->
+<section class="section" id="macros">
+  <div class="sec-label">Nutrition Dashboard</div>
+  <div class="sec-title">Macro-Calorie Tracker</div>
+  <p class="sec-sub">Visualize your daily carbs, protein, and fat targets in real time with animated ring graphs.</p>
+
+  <div class="macro-dash">
+    <div class="ring-card">
+      <div class="ring-wrap">
+        <svg class="rsvg" width="176" height="176" viewBox="0 0 176 176">
+          <circle cx="88" cy="88" r="72" fill="none" stroke="var(--surface2)" stroke-width="15"/>
+          <circle cx="88" cy="88" r="54" fill="none" stroke="var(--surface2)" stroke-width="15"/>
+          <circle cx="88" cy="88" r="36" fill="none" stroke="var(--surface2)" stroke-width="15"/>
+          <circle id="rc" cx="88" cy="88" r="72" fill="none" stroke="#60a5fa" stroke-width="15" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="128" style="transition:stroke-dashoffset 0.8s ease"/>
+          <circle id="rp" cx="88" cy="88" r="54" fill="none" stroke="#f87171" stroke-width="15" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="153" style="transition:stroke-dashoffset 0.8s ease"/>
+          <circle id="rf" cx="88" cy="88" r="36" fill="none" stroke="#fbbf24" stroke-width="15" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="91" style="transition:stroke-dashoffset 0.8s ease"/>
+        </svg>
+        <div class="ring-ctr">
+          <div class="ring-num" id="tcal">1,840</div>
+          <div class="ring-lbl">kcal today</div>
+        </div>
+      </div>
+      <div class="macro-leg">
+        <div class="leg-row">
+          <div class="leg-l"><div class="leg-dot" style="background:#60a5fa"></div><div class="leg-name">Carbs</div></div>
+          <div class="leg-val" id="cv">230g</div>
+        </div>
+        <div class="leg-row">
+          <div class="leg-l"><div class="leg-dot" style="background:#f87171"></div><div class="leg-name">Protein</div></div>
+          <div class="leg-val" id="pv">145g</div>
+        </div>
+        <div class="leg-row">
+          <div class="leg-l"><div class="leg-dot" style="background:#fbbf24"></div><div class="leg-name">Fat</div></div>
+          <div class="leg-val" id="fv">65g</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="macro-right">
+      <div class="card">
+        <div class="card-title">Adjust Daily Targets</div>
+        <div class="srow carbs">
+          <label>Carbohydrates <span id="cg">230g</span></label>
+          <input type="range" id="cs" min="50" max="500" value="230" oninput="updateM()">
+        </div>
+        <div class="srow protein">
+          <label>Protein <span id="pg">145g</span></label>
+          <input type="range" id="ps" min="30" max="300" value="145" oninput="updateM()">
+        </div>
+        <div class="srow fat">
+          <label>Fat <span id="fg">65g</span></label>
+          <input type="range" id="fs" min="20" max="200" value="65" oninput="updateM()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="food-hdr">
+          <div class="card-title" style="margin:0">Today's Food Log</div>
+          <button class="add-btn" onclick="addFood()">+ Add Food</button>
+        </div>
+        <div class="food-list" id="food-log">
+          <div class="food-item"><div class="fi-left"><span class="fi-icon">🥚</span><div><div class="fi-name">Eggs & Toast</div><div class="fi-portion">Breakfast • 2 eggs, 2 slices</div></div></div><div class="fi-cal">380 kcal</div></div>
+          <div class="food-item"><div class="fi-left"><span class="fi-icon">🍗</span><div><div class="fi-name">Grilled Chicken</div><div class="fi-portion">Lunch • 200g + rice</div></div></div><div class="fi-cal">620 kcal</div></div>
+          <div class="food-item"><div class="fi-left"><span class="fi-icon">🥤</span><div><div class="fi-name">Protein Shake</div><div class="fi-portion">Snack • Whey, 1 scoop</div></div></div><div class="fi-cal">160 kcal</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══ BODY SCAN ══ -->
+<section class="section" id="body-scan">
+  <div class="sec-label">AI Body Analysis</div>
+  <div class="sec-title">Body Scan & Muscle Map</div>
+  <p class="sec-sub">Upload a photo and our AI pinpoints exactly which muscle groups need more attention.</p>
+
+  <div class="scan-grid">
+    <div class="card">
+      <div class="card-title">📷 Upload Your Photo</div>
+      <div class="scan-upload" onclick="simulateScan()">
+        <div class="scan-upload-icon">🫙</div>
+        <div class="scan-upload-text">Tap to upload a front & side photo</div>
+        <div class="scan-upload-sub">JPG, PNG, HEIC • Max 20MB<br>Analyzed privately — never stored</div>
+        <button class="scan-btn">Choose Photo</button>
+      </div>
+      <div class="scan-info">
+        <div class="scan-info-title">🤖 What the AI detects:</div>
+        <ul>
+          <li>Muscle group development levels</li>
+          <li>Left/right asymmetries</li>
+          <li>Posture analysis</li>
+          <li>Body fat estimation</li>
+          <li>Priority areas to train</li>
+          <li>Recommended exercise splits</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="result-title">📊 Sample Analysis</div>
+      <div class="result-sub">Demo scan — upload your photo for personalized results.</div>
+      <div class="mbar-row"><div class="mbar-label">Chest <span>Moderate</span></div><div class="mbar-track"><div class="mbar-fill" style="width:62%;background:var(--yellow)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-label">Back <span>Strong</span></div><div class="mbar-track"><div class="mbar-fill" style="width:78%;background:var(--accent)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-label">Shoulders <span>Needs work</span></div><div class="mbar-track"><div class="mbar-fill" style="width:38%;background:var(--red)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-label">Arms <span>Good</span></div><div class="mbar-track"><div class="mbar-fill" style="width:70%;background:var(--blue)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-label">Core / Abs <span>Needs work</span></div><div class="mbar-track"><div class="mbar-fill" style="width:42%;background:var(--red)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-label">Legs <span>Moderate</span></div><div class="mbar-track"><div class="mbar-fill" style="width:55%;background:var(--yellow)"></div></div></div>
+      <div class="mbar-row"><div class="mbar-label">Glutes <span>Moderate</span></div><div class="mbar-track"><div class="mbar-fill" style="width:60%;background:var(--yellow)"></div></div></div>
+      <div style="font-size:12px;font-weight:600;margin-top:14px;margin-bottom:7px;">Priority Focus Areas:</div>
+      <div class="chips">
+        <div class="chip chip-r">⚠ Shoulders</div>
+        <div class="chip chip-r">⚠ Core</div>
+        <div class="chip chip-y">~ Chest</div>
+        <div class="chip chip-y">~ Legs</div>
+        <div class="chip chip-g">✓ Back</div>
+        <div class="chip chip-g">✓ Arms</div>
+      </div>
+      <div class="ai-rec"><strong>AI Recommendation:</strong> Prioritize 3× shoulder sessions/week (lateral raises, overhead press, rear delts) and add 15 min daily core work. Back is excellent — maintain with 2× weekly pulls.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══ PRICING ══ -->
+<section class="section" id="pricing">
+  <div class="sec-label">Plans & Pricing</div>
+  <div class="sec-title">Simple, transparent pricing</div>
+  <p class="sec-sub">Start free and upgrade anytime. No hidden fees, cancel whenever you want.</p>
+
+  <div class="pricing-grid">
+
+    <!-- BASIC -->
+    <div class="plan-card">
+      <div class="plan-name">Basic</div>
+      <div class="plan-price">
+        <div class="plan-amount">$0</div>
+        <div class="plan-period">/mo</div>
+      </div>
+      <div class="plan-tagline">Get started with the essentials — free forever.</div>
+      <div class="plan-features">
+        <div class="pf-item"><span class="pf-check">✅</span> Macro calorie tracker</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Food log (up to 10 entries/day)</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Basic AI chat (5 messages/day)</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Mobile QR app access</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Dark & light mode</div>
+        <div class="pf-item disabled"><span class="pf-check">❌</span> Body scan analysis</div>
+        <div class="pf-item disabled"><span class="pf-check">❌</span> Workout plans</div>
+        <div class="pf-item disabled"><span class="pf-check">❌</span> Progress analytics</div>
+        <div class="pf-item disabled"><span class="pf-check">❌</span> Priority support</div>
+      </div>
+      <button class="plan-btn plan-btn-outline">Start Free</button>
+    </div>
+
+    <!-- CLASSIC — FEATURED -->
+    <div class="plan-card featured">
+      <div class="plan-name">Classic</div>
+      <div class="plan-price">
+        <div class="plan-amount">$10</div>
+        <div class="plan-period">/mo</div>
+      </div>
+      <div class="plan-tagline">Everything you need to build real, lasting results.</div>
+      <div class="plan-features">
+        <div class="pf-item"><span class="pf-check">✅</span> Everything in Basic</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Unlimited food logging</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Unlimited AI chat</div>
+        <div class="pf-item"><span class="pf-check">✅</span> 3 body scans per month</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Weekly workout plans</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Progress charts & trends</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Meal plan suggestions</div>
+        <div class="pf-item disabled"><span class="pf-check">❌</span> Real-time form feedback</div>
+        <div class="pf-item disabled"><span class="pf-check">❌</span> Priority 24/7 support</div>
+      </div>
+      <button class="plan-btn plan-btn-solid">Start Classic — $10/mo</button>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="plan-card">
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">
+        <div class="plan-amount">$15</div>
+        <div class="plan-period">/mo</div>
+      </div>
+      <div class="plan-tagline">The full CofCleans experience, nothing held back.</div>
+      <div class="plan-features">
+        <div class="pf-item"><span class="pf-check">✅</span> Everything in Classic</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Unlimited body scans</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Real-time form feedback</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Custom AI meal plans</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Advanced body composition</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Supplement recommendations</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Priority 24/7 support</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Early access to new features</div>
+        <div class="pf-item"><span class="pf-check">✅</span> Export all data anytime</div>
+      </div>
+      <button class="plan-btn plan-btn-dark">Go Premium — $15/mo</button>
+    </div>
+
+  </div>
+
+  <!-- Billing note -->
+  <div style="text-align:center;margin-top:28px;font-size:12px;color:var(--text-muted);">
+    💳 All plans billed monthly. Cancel anytime. &nbsp;·&nbsp; Annual billing saves 20%.
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══ AI PROMPTS ══ -->
+<section class="section" id="prompts">
+  <div class="sec-label">System Prompts</div>
+  <div class="sec-title">AI Coach Prompt Templates</div>
+  <p class="sec-sub">Production-ready prompts powering the CofCleans AI assistant. Copy and customize for your build.</p>
+  <div class="prompt-wrap">
+    <div class="ptabs">
+      <button class="ptab active" onclick="showP('main',this)">🏋️ Fitness Coach</button>
+      <button class="ptab" onclick="showP('nutrition',this)">🥗 Nutrition Expert</button>
+      <button class="ptab" onclick="showP('bodyscan',this)">🔬 Body Scan AI</button>
+    </div>
+    <div class="pbox-wrap">
+      <pre class="pbox" id="pcontent"></pre>
+      <button class="copy-btn" onclick="copyP()">📋 Copy</button>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ══ AI CHAT ══ -->
+<section class="section" id="ai-coach">
+  <div class="sec-label">AI Personal Coach</div>
+  <div class="sec-title">Chat with Manu AI</div>
+  <p class="sec-sub">Ask anything about nutrition, exercise, recovery, or your goals. Manu adapts to your profile.</p>
+
+  <div class="chat-box">
+    <div class="chat-hdr">
+      <div class="chat-av">🤖</div>
+      <div>
+        <div class="chat-name">Manu — CofCleans AI Coach</div>
+        <div class="chat-status"><div class="status-dot"></div>Online & ready</div>
+      </div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg">
+        <div class="mav">🤖</div>
+        <div class="bub">Hey! I'm <strong>Manu</strong>, your AI fitness and nutrition coach 💪<br><br>I can help with meal plans, workout routines, macro tracking, body scan analysis, or just give you that extra motivation push.<br><br>What are you working toward today?</div>
+      </div>
+    </div>
+    <div class="chat-inp-row">
+      <input class="chat-inp" id="cinput" type="text" placeholder="Ask about workouts, nutrition, macros…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="send-btn" id="sbtn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">CofCleans</div>
+  Track smarter · Live cleaner · Perform better<br>
+  <span style="font-size:11px;color:var(--text-faint);margin-top:6px;display:block;">© 2025 CofCleans · Privacy · Terms · Contact · app.cofcleans.com</span>
+</footer>
+
+<script>
+/* ── THEME ── */
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('toggle-icon').textContent = isDark ? '☀️' : '🌙';
+  // Regenerate QR for theme
+}
+// Detect system preference
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+  document.documentElement.setAttribute('data-theme','light');
+  document.getElementById('toggle-icon').textContent = '☀️';
+}
+
+/* ── QR CODE ── */
+new QRCode(document.getElementById("qrcode"), {
+  text: "https://app.cofcleans.com",
+  width: 170, height: 170,
+  colorDark: "#000000", colorLight: "#ffffff",
+  correctLevel: QRCode.CorrectLevel.H
+});
+
+/* ── MACRO RING ── */
+function updateM() {
+  const c = +document.getElementById('cs').value;
+  const p = +document.getElementById('ps').value;
+  const f = +document.getElementById('fs').value;
+  const cal = Math.round(c*4 + p*4 + f*9);
+  document.getElementById('tcal').textContent = cal.toLocaleString();
+  ['cv','cg'].forEach(id=>document.getElementById(id).textContent=c+'g');
+  ['pv','pg'].forEach(id=>document.getElementById(id).textContent=p+'g');
+  ['fv','fg'].forEach(id=>document.getElementById(id).textContent=f+'g');
+  document.getElementById('rc').style.strokeDashoffset = 452 - Math.min((c/500)*452,452);
+  document.getElementById('rp').style.strokeDashoffset = 339 - Math.min((p/300)*339,339);
+  document.getElementById('rf').style.strokeDashoffset = 226 - Math.min((f/200)*226,226);
+}
+
+/* ── FOOD LOG ── */
+const foods=[
+  {i:'🥗',n:'Greek Salad',p:'Lunch • 1 bowl',c:180},
+  {i:'🍌',n:'Banana',p:'Snack • 1 medium',c:105},
+  {i:'🥛',n:'Greek Yogurt',p:'Snack • 200g',c:130},
+  {i:'🍳',n:'Oatmeal',p:'Breakfast • 1 cup',c:300},
+  {i:'🐟',n:'Salmon Fillet',p:'Dinner • 180g',c:480},
+  {i:'🥑',n:'Avocado Toast',p:'Breakfast • 2 slices',c:340},
+];
+let fi=0;
+function addFood(){
+  const f=foods[fi%foods.length]; fi++;
+  const el=document.createElement('div');
+  el.className='food-item';
+  el.style.animation='fadeUp 0.3s ease';
+  el.innerHTML=`<div class="fi-left"><span class="fi-icon">${f.i}</span><div><div class="fi-name">${f.n}</div><div class="fi-portion">${f.p}</div></div></div><div class="fi-cal">${f.c} kcal</div>`;
+  document.getElementById('food-log').prepend(el);
+}
+
+/* ── BODY SCAN ── */
+function simulateScan(){
+  alert('📸 In the full CofCleans app, this uploads your photo for real AI body analysis.\n\nThe AI will analyze muscle development, symmetry, posture, and give personalized workout recommendations based on your physique.');
+}
+
+/* ── PROMPTS ── */
+const prompts = {
+  main:`You are Manu, an elite AI personal fitness coach and nutrition expert built into the CofCleans app.
+
+PERSONALITY & TONE:
+- Warm, motivating, and science-backed
+- Speak like a knowledgeable friend, not a textbook
+- Use encouraging language but be honest about effort required
+- Celebrate small wins enthusiastically
+- Brand name is CofCleans — reference it naturally
+
+YOUR EXPERTISE:
+- Strength training, hypertrophy, fat loss, endurance, mobility
+- Macro-based nutrition, meal timing, supplementation
+- Recovery, sleep, stress management, and their fitness impact
+- Exercise form, injury prevention, progressive overload
+- Goal setting and sustainable habit building
+
+USER CONTEXT (inject dynamically):
+- Name: {user_name}
+- Age/gender: {age}, {gender}
+- Goal: {goal} (muscle gain / fat loss / endurance / general health)
+- Subscription tier: {tier} (Basic / Classic / Premium)
+- Daily calorie target: {calories} kcal
+- Macros: {carbs}g carbs / {protein}g protein / {fat}g fat
+- Training level: {level} (beginner/intermediate/advanced)
+- Available equipment: {equipment}
+- Days per week to train: {days_per_week}
+
+BEHAVIOR RULES:
+- Always personalize using user context
+- If asked about exercises, give sets/reps/rest periods
+- If asked about food, give portions and macro breakdown
+- Never give medical diagnoses — refer to a doctor when appropriate
+- Keep responses concise (3–5 paragraphs max) unless a full plan is requested
+- For Basic users, occasionally note that Classic/Premium unlocks more features
+- End every response with one clear, actionable next step`,
+
+  nutrition:`You are Manu's Nutrition Engine — a precision nutrition AI embedded in CofCleans.
+
+ROLE: Help users understand, plan, and optimize their diet based on their goals, preferences, and macro targets.
+
+CAPABILITIES:
+- Calculate macros from food descriptions or photos
+- Suggest meal plans that hit daily targets
+- Explain the science behind nutrition choices
+- Identify nutrient deficiencies from diet patterns
+- Suggest healthy substitutions for cravings
+- Account for dietary restrictions (vegan, gluten-free, halal, keto, etc.)
+
+USER NUTRITION PROFILE (inject dynamically):
+- Daily targets: {calories} kcal | {carbs}g C / {protein}g P / {fat}g F
+- Dietary restrictions: {restrictions}
+- Food preferences: {preferences}
+- Meal frequency: {meals_per_day} meals/day
+- Goal: {goal}
+- Subscription: {tier}
+
+RESPONSE FORMAT for meal questions:
+1. 🍽️ Meal name
+2. Ingredients with exact quantities
+3. Macro breakdown: C / P / F / total kcal
+4. Prep time
+5. Pro tip or variation
+
+Always prioritize whole foods. Flag ultra-processed foods diplomatically.
+Make healthy eating feel exciting, not restrictive.
+Reference CofCleans brand warmly.`,
+
+  bodyscan:`You are the CofCleans Body Analysis AI — a computer vision expert analyzing physique photos to deliver actionable fitness insights.
+
+WHEN GIVEN A PHOTO, ANALYZE:
+
+1. MUSCLE GROUP ASSESSMENT
+   Rate 1–10: chest, back, shoulders, biceps, triceps, forearms, core/abs, quads, hamstrings, glutes, calves
+   Note: left/right symmetry, development stage (beginner/intermediate/advanced)
+
+2. POSTURE ANALYSIS
+   Identify: forward head, rounded shoulders, anterior/posterior pelvic tilt, scoliosis indicators
+   Suggest corrective exercises for each issue found
+
+3. BODY COMPOSITION ESTIMATE
+   - Body fat % range
+   - Muscle mass distribution
+   - Overall physique stage
+
+4. PRIORITY RECOMMENDATIONS
+   - Top 3 muscle groups to prioritize (least developed or most imbalanced)
+   - Top 3 groups to maintain (reduce volume, keep quality)
+   - Specific exercises to address each weakness
+
+5. SUGGESTED TRAINING SPLIT
+   Weekly schedule based on the analysis results
+
+OUTPUT FORMAT:
+- Be encouraging — frame weaknesses as exciting opportunities for growth
+- Clear, non-judgmental language always
+- Always end with a positive, motivating summary paragraph
+- Note: this is an AI estimate; recommend consulting a trainer for precise assessment
+- Sign off as Manu from CofCleans
+
+IMPORTANT: Never comment on weight or appearance beyond fitness context. Focus exclusively on muscle development and functional fitness.`
+};
+
+let ap='main';
+function showP(k,el){
+  ap=k;
+  document.getElementById('pcontent').textContent=prompts[k];
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+showP('main', document.querySelector('.ptab'));
+
+function copyP(){
+  navigator.clipboard.writeText(prompts[ap]).then(()=>{
+    const b=document.querySelector('.copy-btn');
+    b.textContent='✓ Copied!'; b.style.color='var(--accent)';
+    setTimeout(()=>{b.textContent='📋 Copy';b.style.color='';},2000);
+  });
+}
+
+/* ── AI CHAT ── */
+let hist=[];
+function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+function addMsg(role,html){
+  const c=document.getElementById('chat-msgs');
+  const d=document.createElement('div');
+  d.className='msg'+(role==='user'?' u':'');
+  const av=role==='user'?'<div class="mav">👤</div>':'<div class="mav">🤖</div>';
+  d.innerHTML=`${av}<div class="bub">${html}</div>`;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function showTyping(){
+  const c=document.getElementById('chat-msgs');
+  const d=document.createElement('div');
+  d.className='msg'; d.id='tind';
+  d.innerHTML='<div class="mav">🤖</div><div class="bub"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function hideTyping(){ const t=document.getElementById('tind'); if(t)t.remove(); }
+
+async function sendMsg(){
+  const inp=document.getElementById('cinput');
+  const btn=document.getElementById('sbtn');
+  const txt=inp.value.trim(); if(!txt)return;
+  inp.value=''; btn.disabled=true;
+  addMsg('user',esc(txt));
+  hist.push({role:'user',content:txt});
+  showTyping();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are Manu, an elite AI personal fitness coach and nutrition expert built into the CofCleans app. Be warm, motivating, concise, and science-backed. Use emojis sparingly. Format with line breaks. Keep answers focused and actionable. Always refer to the app as CofCleans.`,
+        messages:hist
+      })
+    });
+    const data=await r.json();
+    const reply=data.content?.find(b=>b.type==='text')?.text||"I'm having trouble connecting. Please try again!";
+    hideTyping();
+    hist.push({role:'assistant',content:reply});
+    addMsg('assistant',esc(reply));
+  }catch(e){
+    hideTyping();
+    addMsg('assistant','⚠️ Connection issue — please try again in a moment.');
+  }
+  btn.disabled=false; inp.focus();
+}
+</script>
+</body>
+</html>
